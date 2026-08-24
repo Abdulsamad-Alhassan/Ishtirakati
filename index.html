@@ -166,7 +166,7 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="subAmount">المبلغ (ر.س)</label>
+                        <label for="subAmount">المبلغ</label>
                         <div class="input-wrapper">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/>
@@ -175,6 +175,30 @@
                             <input type="number" id="subAmount" placeholder="0.00" step="0.01" min="0" required>
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label for="subCurrency">العملة</label>
+                        <div class="input-wrapper">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 4v12M6 8h8M6 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            <select id="subCurrency" required>
+                                <option value="SAR" selected>ر.س (SAR)</option>
+                                <option value="USD">$ (USD)</option>
+                                <option value="EUR">€ (EUR)</option>
+                                <option value="GBP">£ (GBP)</option>
+                                <option value="AED">د.إ (AED)</option>
+                                <option value="KWD">د.ك (KWD)</option>
+                                <option value="BHD">د.ب (BHD)</option>
+                                <option value="QAR">ر.ق (QAR)</option>
+                                <option value="OMR">ر.ع (OMR)</option>
+                                <option value="JOD">د.ا (JOD)</option>
+                                <option value="EGP">ج.م (EGP)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
                     <div class="form-group">
                         <label for="subDay">يوم الدفع</label>
                         <div class="input-wrapper">
@@ -185,28 +209,27 @@
                             <input type="number" id="subDay" placeholder="1-31" min="1" max="31" required>
                         </div>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="subCategory">التصنيف</label>
-                    <div class="input-wrapper">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                            <path d="M3 5h4v4H3zM13 5h4v4h-4zM3 13h4v4H3zM13 13h4v4h-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                        </svg>
-                        <select id="subCategory" required>
-                            <option value="">اختر التصنيف</option>
-                            <option value="entertainment">🎬 ترفيه</option>
-                            <option value="music">🎵 موسيقى</option>
-                            <option value="gaming">🎮 ألعاب</option>
-                            <option value="cloud">☁️ تخزين سحابي</option>
-                            <option value="productivity">💼 إنتاجية</option>
-                            <option value="education">📚 تعليم</option>
-                            <option value="fitness">💪 رياضة</option>
-                            <option value="news">📰 أخبار</option>
-                            <option value="internet">🌐 إنترنت</option>
-                            <option value="phone">📱 اتصالات</option>
-                            <option value="other">📦 أخرى</option>
-                        </select>
+                    <div class="form-group">
+                        <label for="subCategory">التصنيف</label>
+                        <div class="input-wrapper">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M3 5h4v4H3zM13 5h4v4h-4zM3 13h4v4H3zM13 13h4v4h-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                            <select id="subCategory" required>
+                                <option value="">اختر التصنيف</option>
+                                <option value="entertainment">🎬 ترفيه</option>
+                                <option value="music">🎵 موسيقى</option>
+                                <option value="gaming">🎮 ألعاب</option>
+                                <option value="cloud">☁️ تخزين سحابي</option>
+                                <option value="productivity">💼 إنتاجية</option>
+                                <option value="education">📚 تعليم</option>
+                                <option value="fitness">💪 رياضة</option>
+                                <option value="news">📰 أخبار</option>
+                                <option value="internet">🌐 إنترنت</option>
+                                <option value="phone">📱 اتصالات</option>
+                                <option value="other">📦 أخرى</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 

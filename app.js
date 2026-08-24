@@ -15,6 +15,35 @@ const CATEGORIES = {
     other: { emoji: '📦', label: 'أخرى' }
 };
 
+// ===== Currency Configuration =====
+const EXCHANGE_RATES = {
+    SAR: 1,
+    USD: 3.75,
+    EUR: 4.10,
+    GBP: 4.80,
+    AED: 1.02,
+    KWD: 12.25,
+    BHD: 9.95,
+    QAR: 1.03,
+    OMR: 9.74,
+    JOD: 5.29,
+    EGP: 0.08
+};
+
+const CURRENCY_SYMBOLS = {
+    SAR: 'ر.س',
+    USD: '$',
+    EUR: '€',
+    GBP: '£',
+    AED: 'د.إ',
+    KWD: 'د.ك',
+    BHD: 'د.ب',
+    QAR: 'ر.ق',
+    OMR: 'ر.ع',
+    JOD: 'د.ا',
+    EGP: 'ج.م'
+};
+
 // ===== State =====
 let subscriptions = [];
 let deleteTargetId = null;
@@ -37,6 +66,7 @@ const elements = {
     subAmount: document.getElementById('subAmount'),
     subDay: document.getElementById('subDay'),
     subCategory: document.getElementById('subCategory'),
+    subCurrency: document.getElementById('subCurrency'),
     colorPicker: document.getElementById('colorPicker'),
     toast: document.getElementById('toast'),
     toastMessage: document.getElementById('toastMessage'),
@@ -130,8 +160,10 @@ function openModal(editSub = null) {
         elements.subAmount.value = editSub.amount;
         elements.subDay.value = editSub.day;
         elements.subCategory.value = editSub.category;
+        elements.subCurrency.value = editSub.currency || 'SAR';
         setSelectedColor(editSub.color);
     } else {
+        elements.subCurrency.value = 'SAR';
         elements.modalTitle.textContent = 'إضافة اشتراك جديد';
         elements.btnSave.innerHTML = `
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -173,6 +205,7 @@ function addOrUpdateSubscription(e) {
         id: id || generateId(),
         name: elements.subName.value.trim(),
         amount: parseFloat(elements.subAmount.value),
+        currency: elements.subCurrency.value || 'SAR',
         day: parseInt(elements.subDay.value),
         category: elements.subCategory.value,
         color: getSelectedColor(),
@@ -242,9 +275,12 @@ function renderSubscriptionCard(sub) {
                 </div>
             </div>
             <div class="sub-card-details">
-                <div class="sub-card-amount">
-                    ${formatNumber(sub.amount)}
-                    <span>ر.س</span>
+                <div>
+                    <div class="sub-card-amount">
+                        ${formatNumber(sub.amount)}
+                        <span>${CURRENCY_SYMBOLS[sub.currency] || sub.currency || 'ر.س'}</span>
+                    </div>
+                    ${(sub.currency && sub.currency !== 'SAR') ? `<div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: -2px; margin-bottom: 4px;">≈ ${formatNumber(sub.amount * (EXCHANGE_RATES[sub.currency] || 1))} ر.س</div>` : ''}
                 </div>
                 <div class="sub-card-date ${isSoon ? 'soon' : ''}">
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -276,9 +312,12 @@ function escapeHtml(text) {
 }
 
 function updateSummary() {
-    // Total amount
-    const total = subscriptions.reduce((sum, s) => sum + s.amount, 0);
-    elements.totalAmount.textContent = formatNumber(total);
+    // Total amount in SAR
+    const totalSAR = subscriptions.reduce((sum, s) => {
+        const rate = EXCHANGE_RATES[s.currency || 'SAR'] || 1;
+        return sum + (s.amount * rate);
+    }, 0);
+    elements.totalAmount.textContent = formatNumber(totalSAR);
 
     // Count
     elements.totalCount.textContent = subscriptions.length;
