@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إشتراكاتي - مدير الاشتراكات</title>
-    <meta name="description" content="إشتراكاتي - تطبيق لإدارة جميع اشتراكاتك الشهرية ومتابعة مصاريفك بسهولة">
+    <title>إشتراكات - مدير الاشتراكات</title>
+    <meta name="description" content="إشتراكات - تطبيق لإدارة جميع اشتراكاتك الشهرية ومتابعة مصاريفك بسهولة">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="app-title">إشتراكاتي</h1>
+                        <h1 class="app-title">إشتراكات</h1>
                         <p class="app-subtitle">إدارة اشتراكاتك بذكاء</p>
                     </div>
                 </div>
@@ -200,17 +200,56 @@
 
                 <div class="form-row">
                     <div class="form-group">
+                        <label for="paymentDateType">نوع موعد الدفع</label>
+                        <div class="input-wrapper">
+                            <select id="paymentDateType">
+                                <option value="single" selected>يوم واحد</option>
+                                <option value="range">نطاق أيام</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="form-row payment-date-fields" id="singleDayFields">
+                    <div class="form-group">
                         <label for="subDay">يوم الدفع</label>
                         <div class="input-wrapper">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <rect x="3" y="4" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/>
                                 <path d="M3 8h14M7 2v4M13 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                             </svg>
-                            <input type="number" id="subDay" placeholder="1-31" min="1" max="31" required>
+                            <input type="number" id="subDay" placeholder="1-31" min="1" max="31">
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="form-row payment-date-fields" id="rangeDayFields" hidden>
+                    <div class="form-group">
+                        <label for="subStartDay">بداية فترة الدفع</label>
+                        <div class="input-wrapper">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <rect x="3" y="4" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M3 8h14M7 2v4M13 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            <input type="number" id="subStartDay" placeholder="من يوم 1 إلى 31" min="1" max="31">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="subCategory">التصنيف</label>
+                        <label for="subEndDay">نهاية فترة الدفع</label>
+                        <div class="input-wrapper">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <rect x="3" y="4" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M3 8h14M7 2v4M13 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            <input type="number" id="subEndDay" placeholder="حتى يوم 1-31" min="1" max="31">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="subCategory">التصنيف</label>
                         <div class="input-wrapper">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <path d="M3 5h4v4H3zM13 5h4v4h-4zM3 13h4v4H3zM13 13h4v4h-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
@@ -230,7 +269,6 @@
                                 <option value="other">📦 أخرى</option>
                             </select>
                         </div>
-                    </div>
                 </div>
 
                 <div class="form-group other-category-group" id="otherCategoryGroup" hidden>

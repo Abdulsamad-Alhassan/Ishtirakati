@@ -1,4 +1,4 @@
-// ===== إشتراكاتي - Subscription Manager App =====
+// ===== إشتراكات - Ishtirakat Subscription Manager App =====
 
 // ===== Category Configuration =====
 const CATEGORIES = {
@@ -65,6 +65,11 @@ const elements = {
     subName: document.getElementById('subName'),
     subAmount: document.getElementById('subAmount'),
     subDay: document.getElementById('subDay'),
+    subStartDay: document.getElementById('subStartDay'),
+    subEndDay: document.getElementById('subEndDay'),
+    paymentDateType: document.getElementById('paymentDateType'),
+    singleDayFields: document.getElementById('singleDayFields'),
+    rangeDayFields: document.getElementById('rangeDayFields'),
     subCategory: document.getElementById('subCategory'),
     otherCategoryGroup: document.getElementById('otherCategoryGroup'),
     otherCategoryName: document.getElementById('otherCategoryName'),
@@ -117,22 +122,47 @@ function updateOtherCategoryField() {
     if (!isOther) elements.otherCategoryName.value = '';
 }
 
-function getDaysUntilPayment(day) {
+function updatePaymentDateFields() {
+    const isRange = elements.paymentDateType.value === 'range';
+    elements.singleDayFields.hidden = isRange;
+    elements.rangeDayFields.hidden = !isRange;
+    elements.subDay.required = !isRange;
+    elements.subStartDay.required = isRange;
+    elements.subEndDay.required = isRange;
+}
+
+function getDaysUntilPayment(startDay) {
     const today = new Date();
     const currentDay = today.getDate();
     const currentMonth = today.getMonth();
     const currentYear = today.getFullYear();
 
     let nextDate;
-    if (day >= currentDay) {
-        nextDate = new Date(currentYear, currentMonth, day);
+    if (startDay >= currentDay) {
+        nextDate = new Date(currentYear, currentMonth, startDay);
     } else {
-        nextDate = new Date(currentYear, currentMonth + 1, day);
+        nextDate = new Date(currentYear, currentMonth + 1, startDay);
     }
 
     const diffTime = nextDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
+}
+
+function getPaymentRange(sub) {
+    if (sub.dateType === 'single') {
+        return { startDay: sub.day, endDay: sub.day };
+    }
+    const startDay = sub.startDay || sub.day;
+    const endDay = sub.endDay || startDay;
+    return { startDay, endDay };
+}
+
+function formatPaymentRange(sub) {
+    const { startDay, endDay } = getPaymentRange(sub);
+    if (startDay === endDay) return `يوم ${startDay}`;
+    const nextMonth = endDay < startDay ? ' من الشهر التالي' : '';
+    return `من يوم ${startDay} إلى يوم ${endDay}${nextMonth}`;
 }
 
 function formatNumber(num) {
@@ -171,7 +201,11 @@ function openModal(editSub = null) {
         elements.editId.value = editSub.id;
         elements.subName.value = editSub.name;
         elements.subAmount.value = editSub.amount;
-        elements.subDay.value = editSub.day;
+        const paymentRange = getPaymentRange(editSub);
+        elements.paymentDateType.value = editSub.dateType || (editSub.startDay && editSub.endDay ? 'range' : 'single');
+        elements.subDay.value = editSub.day || paymentRange.startDay;
+        elements.subStartDay.value = paymentRange.startDay;
+        elements.subEndDay.value = paymentRange.endDay;
         elements.subCategory.value = editSub.category;
         elements.otherCategoryName.value = editSub.otherCategoryName || '';
         elements.subCurrency.value = editSub.currency || 'SAR';
@@ -187,6 +221,7 @@ function openModal(editSub = null) {
         `;
     }
 
+    updatePaymentDateFields();
     updateOtherCategoryField();
 
     elements.modalOverlay.classList.add('active');
@@ -217,12 +252,19 @@ function addOrUpdateSubscription(e) {
     e.preventDefault();
 
     const id = elements.editId.value;
+    const isRange = elements.paymentDateType.value === 'range';
+    const singleDay = parseInt(elements.subDay.value);
+    const startDay = isRange ? parseInt(elements.subStartDay.value) : singleDay;
+    const endDay = isRange ? parseInt(elements.subEndDay.value) : singleDay;
     const subData = {
         id: id || generateId(),
         name: elements.subName.value.trim(),
         amount: parseFloat(elements.subAmount.value),
         currency: elements.subCurrency.value || 'SAR',
-        day: parseInt(elements.subDay.value),
+        dateType: isRange ? 'range' : 'single',
+        startDay,
+        endDay,
+        day: startDay,
         category: elements.subCategory.value,
         otherCategoryName: elements.subCategory.value === 'other'
             ? elements.otherCategoryName.value.trim()
@@ -260,7 +302,7 @@ function deleteSubscription() {
 // ===== Rendering =====
 function renderSubscriptionCard(sub) {
     const cat = CATEGORIES[sub.category] || CATEGORIES.other;
-    const daysUntil = getDaysUntilPayment(sub.day);
+    const daysUntil = getDaysUntilPayment(getPaymentRange(sub).startDay);
     const isSoon = daysUntil <= 3;
 
     const card = document.createElement('div');
@@ -306,7 +348,7 @@ function renderSubscriptionCard(sub) {
                         <rect x="1.5" y="2" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
                         <path d="M1.5 5.5h11M4.5 1v2M9.5 1v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
                     </svg>
-                    يوم ${sub.day} ${isSoon ? `(بعد ${daysUntil} ${daysUntil === 1 ? 'يوم' : 'أيام'})` : ''}
+                    ${formatPaymentRange(sub)} ${isSoon ? `(بعد ${daysUntil} ${daysUntil === 1 ? 'يوم' : 'أيام'})` : ''}
                 </div>
             </div>
         </div>
@@ -347,7 +389,7 @@ function updateSummary() {
         let nearestDays = Infinity;
 
         subscriptions.forEach(sub => {
-            const days = getDaysUntilPayment(sub.day);
+            const days = getDaysUntilPayment(getPaymentRange(sub).startDay);
             if (days < nearestDays) {
                 nearestDays = days;
                 nearest = sub;
@@ -392,8 +434,8 @@ function render() {
 function sortByDate() {
     sortAscending = !sortAscending;
     subscriptions.sort((a, b) => {
-        const daysA = getDaysUntilPayment(a.day);
-        const daysB = getDaysUntilPayment(b.day);
+        const daysA = getDaysUntilPayment(getPaymentRange(a).startDay);
+        const daysB = getDaysUntilPayment(getPaymentRange(b).startDay);
         return sortAscending ? daysA - daysB : daysB - daysA;
     });
     saveSubscriptions();
@@ -426,6 +468,7 @@ function initEventListeners() {
 
     // Optional custom category name
     elements.subCategory.addEventListener('change', updateOtherCategoryField);
+    elements.paymentDateType.addEventListener('change', updatePaymentDateFields);
 
     // Color picker
     elements.colorPicker.addEventListener('click', (e) => {
