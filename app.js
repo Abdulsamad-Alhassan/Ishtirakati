@@ -66,8 +66,11 @@ const elements = {
     subAmount: document.getElementById('subAmount'),
     subDay: document.getElementById('subDay'),
     subCategory: document.getElementById('subCategory'),
+    otherCategoryGroup: document.getElementById('otherCategoryGroup'),
+    otherCategoryName: document.getElementById('otherCategoryName'),
     subCurrency: document.getElementById('subCurrency'),
     colorPicker: document.getElementById('colorPicker'),
+    customColor: document.getElementById('customColor'),
     toast: document.getElementById('toast'),
     toastMessage: document.getElementById('toastMessage'),
     toastIcon: document.getElementById('toastIcon'),
@@ -95,13 +98,23 @@ function generateId() {
 
 function getSelectedColor() {
     const active = elements.colorPicker.querySelector('.color-option.active');
-    return active ? active.dataset.color : '#6C3CE1';
+    const customColor = elements.customColor.value.toUpperCase();
+    return active && active.dataset.color.toUpperCase() === customColor
+        ? active.dataset.color
+        : customColor;
 }
 
 function setSelectedColor(color) {
     elements.colorPicker.querySelectorAll('.color-option').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.color === color);
     });
+    elements.customColor.value = color || '#6C3CE1';
+}
+
+function updateOtherCategoryField() {
+    const isOther = elements.subCategory.value === 'other';
+    elements.otherCategoryGroup.hidden = !isOther;
+    if (!isOther) elements.otherCategoryName.value = '';
 }
 
 function getDaysUntilPayment(day) {
@@ -160,6 +173,7 @@ function openModal(editSub = null) {
         elements.subAmount.value = editSub.amount;
         elements.subDay.value = editSub.day;
         elements.subCategory.value = editSub.category;
+        elements.otherCategoryName.value = editSub.otherCategoryName || '';
         elements.subCurrency.value = editSub.currency || 'SAR';
         setSelectedColor(editSub.color);
     } else {
@@ -172,6 +186,8 @@ function openModal(editSub = null) {
             حفظ الاشتراك
         `;
     }
+
+    updateOtherCategoryField();
 
     elements.modalOverlay.classList.add('active');
     setTimeout(() => elements.subName.focus(), 300);
@@ -208,6 +224,9 @@ function addOrUpdateSubscription(e) {
         currency: elements.subCurrency.value || 'SAR',
         day: parseInt(elements.subDay.value),
         category: elements.subCategory.value,
+        otherCategoryName: elements.subCategory.value === 'other'
+            ? elements.otherCategoryName.value.trim()
+            : '',
         color: getSelectedColor(),
         createdAt: id ? subscriptions.find(s => s.id === id)?.createdAt || Date.now() : Date.now()
     };
@@ -258,7 +277,7 @@ function renderSubscriptionCard(sub) {
                     </div>
                     <div>
                         <div class="sub-card-name">${escapeHtml(sub.name)}</div>
-                        <div class="sub-card-category">${cat.label}</div>
+                        <div class="sub-card-category">${sub.category === 'other' && sub.otherCategoryName ? escapeHtml(sub.otherCategoryName) : cat.label}</div>
                     </div>
                 </div>
                 <div class="sub-card-actions">
@@ -405,12 +424,21 @@ function initEventListeners() {
     // Form submit
     elements.subscriptionForm.addEventListener('submit', addOrUpdateSubscription);
 
+    // Optional custom category name
+    elements.subCategory.addEventListener('change', updateOtherCategoryField);
+
     // Color picker
     elements.colorPicker.addEventListener('click', (e) => {
         const btn = e.target.closest('.color-option');
         if (!btn) return;
         elements.colorPicker.querySelectorAll('.color-option').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        elements.customColor.value = btn.dataset.color;
+    });
+
+    // Full browser color wheel
+    elements.customColor.addEventListener('input', (e) => {
+        setSelectedColor(e.target.value.toUpperCase());
     });
 
     // Sort

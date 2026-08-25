@@ -233,6 +233,16 @@
                     </div>
                 </div>
 
+                <div class="form-group other-category-group" id="otherCategoryGroup" hidden>
+                    <label for="otherCategoryName">اسم التصنيف الآخر <span>(اختياري)</span></label>
+                    <div class="input-wrapper">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 5.5A1.5 1.5 0 015.5 4h9A1.5 1.5 0 0116 5.5v6a1.5 1.5 0 01-1.5 1.5H10l-3.5 3v-3H5.5A1.5 1.5 0 014 11.5v-6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
+                        <input type="text" id="otherCategoryName" placeholder="اكتب اسم التصنيف الآخر" autocomplete="off">
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="subColor">لون البطاقة</label>
                     <div class="color-picker" id="colorPicker">
@@ -244,6 +254,10 @@
                         <button type="button" class="color-option" data-color="#7C3AED" style="--clr: #7C3AED"></button>
                         <button type="button" class="color-option" data-color="#DB2777" style="--clr: #DB2777"></button>
                         <button type="button" class="color-option" data-color="#2563EB" style="--clr: #2563EB"></button>
+                        <label class="custom-color-option" title="اختيار أي لون">
+                            <input type="color" id="customColor" value="#6C3CE1" aria-label="اختيار أي لون">
+                            <span aria-hidden="true">+</span>
+                        </label>
                     </div>
                 </div>
 
