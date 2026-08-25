@@ -31,17 +31,17 @@ const EXCHANGE_RATES = {
 };
 
 const CURRENCY_SYMBOLS = {
-    SAR: 'ر.س',
+    SAR: 'SAR',
     USD: '$',
     EUR: '€',
     GBP: '£',
-    AED: 'د.إ',
-    KWD: 'د.ك',
-    BHD: 'د.ب',
-    QAR: 'ر.ق',
-    OMR: 'ر.ع',
-    JOD: 'د.ا',
-    EGP: 'ج.م'
+    AED: 'AED',
+    KWD: 'KWD',
+    BHD: 'BHD',
+    QAR: 'QAR',
+    OMR: 'OMR',
+    JOD: 'JOD',
+    EGP: 'EGP'
 };
 
 // ===== State =====
